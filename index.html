@@ -1380,6 +1380,12 @@
         <h3>监控参数设置</h3><button class="btn small" id="closeSettings">✕</button>
       </div>
       <div class="field">
+        <label>摄像头设备</label>
+        <select id="cameraDevice">
+          <option value="">自动（默认 / 前后切换）</option>
+        </select>
+      </div>
+      <div class="field">
         <label>识别模型</label>
         <select id="modelName">
           <option value="gemini-decision-1">Decision 1</option>
@@ -1421,7 +1427,8 @@
     let config = {
       model: (savedModel === 'gemini-decision-1' || savedModel === 'gemini-decision-2') ? savedModel : 'gemini-decision-2',
       interval: (savedInterval >= 1 && savedInterval <= 60) ? Math.round(savedInterval) : 2,
-      sound: localStorage.getItem('zizhi_sound') !== 'false'
+      sound: localStorage.getItem('zizhi_sound') !== 'false',
+      deviceId: localStorage.getItem('zizhi_device_id') || ''
     };
 
     const EYE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>`;
@@ -1528,11 +1535,40 @@
       if (timer) clearInterval(timer);
       timer = running ? setInterval(runDetection, config.interval * 1000) : null;
     }
+    async function loadCameraDevices() {
+      const select = $('cameraDevice');
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        select.innerHTML = '<option value="">当前浏览器不支持选择设备</option>';
+        return;
+      }
+      try {
+        const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+        select.innerHTML = '<option value="">自动（默认 / 前后切换）</option>' +
+          devices.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || `摄像头 ${i + 1}（开启镜头后显示名称）`)}</option>`).join('');
+        select.value = devices.some(d => d.deviceId === config.deviceId) ? config.deviceId : '';
+      } catch {
+        select.innerHTML = '<option value="">自动（默认 / 前后切换）</option>';
+      }
+    }
     async function openCamera() {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('当前浏览器不支持摄像头，或页面不是 HTTPS 环境');
         if (stream) stream.getTracks().forEach(t => t.stop());
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        const videoConstraints = config.deviceId
+          ? { deviceId: { exact: config.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          : { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } };
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraints });
+        } catch (err) {
+          if (config.deviceId) {
+            config.deviceId = '';
+            localStorage.removeItem('zizhi_device_id');
+            stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+            toast('原选定摄像头不可用，已切回默认镜头');
+          } else {
+            throw err;
+          }
+        }
         $('video').srcObject = stream;
         await $('video').play();
         const track = stream.getVideoTracks()[0];
@@ -1544,7 +1580,7 @@
         cameraOpen = true;
         updateCamBtn();
         updateStatus(true);
-        log(facing === 'user' ? '前置镜头已开启' : '镜头已开启');
+        log(track?.label ? `镜头已开启（${track.label}）` : (facing === 'user' ? '前置镜头已开启' : '镜头已开启'));
         return true;
       } catch (e) {
         toast(e.message || '无法开启摄像头');
@@ -1583,6 +1619,8 @@
       if (logIt) log('AI 监控已停止');
     }
     async function switchCamera() {
+      config.deviceId = '';
+      localStorage.removeItem('zizhi_device_id');
       facing = facing === 'environment' ? 'user' : 'environment';
       await openCamera();
     }
@@ -1693,10 +1731,17 @@
       URL.revokeObjectURL(url);
       toast('运行日志已导出');
     });
-    $('openSettings').addEventListener('click', () => { fillSettings(); openModal('settingsModal') });
+    $('openSettings').addEventListener('click', async () => {
+      fillSettings();
+      await loadCameraDevices();
+      openModal('settingsModal');
+    });
     $('closeSettings').addEventListener('click', () => closeModal('settingsModal'));
     $('cancelSettings').addEventListener('click', () => closeModal('settingsModal'));
     $('saveSettings').addEventListener('click', () => {
+      const prevDeviceId = config.deviceId;
+      config.deviceId = $('cameraDevice').value || '';
+      localStorage.setItem('zizhi_device_id', config.deviceId);
       config.model = $('modelName').value || 'gemini-decision-2';
       const val = Math.round(Number($('intervalSec').value || 2));
       config.interval = Math.min(60, Math.max(1, isNaN(val) ? 2 : val));
@@ -1705,6 +1750,7 @@
       renderCaptureMeta();
       if (running) restartDetectionTimer();
       closeModal('settingsModal');
+      if (cameraOpen && prevDeviceId !== config.deviceId) openCamera();
       toast('设置已保存');
     });
     $('editConditions').addEventListener('click', () => { openRuleEditor(); openModal('rulesModal') });
