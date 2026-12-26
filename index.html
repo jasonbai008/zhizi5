@@ -1643,7 +1643,7 @@
         <div class="field"><label>独立触发阈值（判断为“是”的概率）</label>
           <div class="threshold-row"><input type="range" class="rule-threshold" min="50" max="99" value="${th}"><span class="threshold-value">${th}%</span></div>
         </div>
-        <label style="font-size:11px;color:#a9bad2"><input type="checkbox" class="rule-enabled" ${r.enabled ? 'checked' : ''} style="width:auto;margin-right:7px;accent-color:#70dce9">启用此条件</label>
+        <label style="font-size:11px;color:#a9bad2;display:inline-flex;align-items:center;gap:7px"><input type="checkbox" class="rule-enabled" ${r.enabled ? 'checked' : ''} style="width:auto;margin:0;accent-color:#70dce9">启用此条件</label>
       </div>`;
     }
     function bindEditorEvents(el) {
