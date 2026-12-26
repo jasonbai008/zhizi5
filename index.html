@@ -153,10 +153,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       white-space: nowrap;
       flex-shrink: 0;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 4px 14px rgba(0, 0, 0, .28)
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+      flex: none
     }
 
     .btn:hover:not(:disabled) {
@@ -185,6 +192,13 @@
       border-color: rgba(215, 250, 255, .9);
       box-shadow: 0 8px 26px rgba(91, 157, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .6);
       transform: translateY(-1px)
+    }
+
+    .btn.active-cam {
+      background: rgba(113, 229, 244, .14);
+      border-color: rgba(113, 229, 244, .58);
+      color: #9bf2fc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 16px rgba(113, 229, 244, .18)
     }
 
     .btn.danger {
@@ -532,6 +546,7 @@
       box-shadow: 0 0 9px var(--green)
     }
 
+    /* 视频下方：左边展示信息，右边是按钮 */
     .camera-bottom {
       display: flex;
       align-items: center;
@@ -540,19 +555,21 @@
       padding: 13px 2px 2px
     }
 
-    .camera-actions {
-      display: flex;
-      gap: 9px;
-      flex-wrap: nowrap;
-      flex-shrink: 0
+    .capture-info {
+      font-size: 12px;
+      color: #8fa0ba;
+      text-align: left;
+      line-height: 1.5;
+      white-space: nowrap;
+      min-width: 0
     }
 
-    .capture-info {
-      font-size: 11px;
-      color: #8fa0ba;
-      text-align: right;
-      line-height: 1.5;
-      white-space: nowrap
+    .camera-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      flex-shrink: 0
     }
 
     /* 平滑过渡的红晕包裹边框 */
@@ -666,7 +683,8 @@
     .side {
       display: flex;
       flex-direction: column;
-      gap: 15px
+      gap: 15px;
+      min-height: 0
     }
 
     .panel {
@@ -677,7 +695,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px
+      margin-bottom: 14px;
+      flex: none
     }
 
     .panel-head h2 {
@@ -784,7 +803,23 @@
     .condition-list {
       display: flex;
       flex-direction: column;
-      gap: 9px
+      gap: 9px;
+      max-height: 148px;
+      overflow-y: auto;
+      padding-right: 2px
+    }
+
+    .condition-list::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .condition-list::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .condition-list::-webkit-scrollbar-thumb {
+      background: rgba(113, 229, 244, .22);
+      border-radius: 4px
     }
 
     .condition {
@@ -794,7 +829,8 @@
       padding: 11px 12px;
       background: rgba(18, 32, 56, .55);
       border: 1px solid rgba(113, 229, 244, .14);
-      border-radius: 13px
+      border-radius: 13px;
+      flex: none
     }
 
     .condition-icon {
@@ -847,11 +883,19 @@
       flex-shrink: 0
     }
 
+    .log-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column
+    }
+
     .activity {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 220px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
       padding-right: 4px
     }
@@ -944,13 +988,6 @@
     .modal-head h3 {
       margin: 0;
       font-size: 18px
-    }
-
-    .modal-desc {
-      color: #91a1ba;
-      font-size: 11px;
-      line-height: 1.7;
-      margin: 0 0 18px
     }
 
     .field {
@@ -1074,12 +1111,18 @@
 
       .side {
         display: grid;
-        grid-template-columns: 1fr 1fr
+        grid-template-columns: 1fr 1fr;
+        height: auto !important
       }
 
       .side .overview-panel,
-      .side .conditions-panel {
+      .side .conditions-panel,
+      .side .log-panel {
         grid-column: 1/-1
+      }
+
+      .activity {
+        max-height: 220px
       }
 
       .camera-stage {
@@ -1089,19 +1132,26 @@
 
     @media(max-width:640px) {
       .camera-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
         padding-top: 12px
-      }
-
-      .camera-actions {
-        width: 100%
-      }
-
-      .camera-actions .btn {
-        flex: 1
       }
 
       .capture-info {
         display: none
+      }
+
+      .camera-actions {
+        width: 100%;
+        gap: 7px
+      }
+
+      .camera-actions .btn {
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 12px;
+        gap: 5px
       }
     }
 
@@ -1167,9 +1217,20 @@
         border-radius: 18px
       }
 
+      .camera-actions {
+        gap: 6px
+      }
+
       .camera-actions .btn {
-        padding: 10px 10px;
-        font-size: 12.5px
+        padding: 9px 5px;
+        font-size: 11.5px;
+        border-radius: 11px;
+        gap: 4px
+      }
+
+      .camera-actions .btn svg {
+        width: 13px;
+        height: 13px
       }
 
       .camera-stage {
@@ -1218,7 +1279,7 @@
       </div>
     </header>
     <main class="layout">
-      <section class="glass camera-card">
+      <section class="glass camera-card" id="cameraCard">
         <div class="camera-top">
           <div class="camera-title">实时画面</div>
           <div class="eyebrow">LIVE CAMERA / 01</div>
@@ -1250,16 +1311,17 @@
           <div class="alert-banner" id="alertBanner"><strong>⚠ 检测到异常</strong><span id="alertText">触发监控条件</span></div>
         </div>
         <div class="camera-bottom">
-          <div class="camera-actions">
-            <button class="btn primary" id="toggleBtn">▶ 启动监控</button>
-            <button class="btn" id="switchBtn" disabled>⇄ 切换镜头</button>
-          </div>
           <div class="capture-info">
             <div>检测间隔 <b id="intervalDisplay" style="color:#d9e8ff">2 秒</b> · 模型 <b id="modelDisplay" style="color:#d9e8ff">Decision 2</b></div>
           </div>
+          <div class="camera-actions">
+            <button class="btn" id="switchBtn" disabled>⇄ 切换镜头</button>
+            <button class="btn" id="camBtn"></button>
+            <button class="btn primary" id="toggleBtn">▶ 启动监控</button>
+          </div>
         </div>
       </section>
-      <aside class="side">
+      <aside class="side" id="sidePanel">
         <section class="glass panel overview-panel">
           <div class="panel-head">
             <h2>监控概览</h2><small>OVERVIEW</small>
@@ -1292,7 +1354,7 @@
           </div>
           <div class="condition-list" id="conditionList"></div>
         </section>
-        <section class="glass panel">
+        <section class="glass panel log-panel">
           <div class="panel-head">
             <h2>运行日志</h2>
             <button class="btn small icon-btn" id="exportLogs" title="导出运行日志" aria-label="导出运行日志">
@@ -1347,11 +1409,11 @@
   <script>
     const $ = id => document.getElementById(id);
     const API_URL = 'https://freeapi.jasonbai.dpdns.org/v1beta/decisions';
-    const DEFAULT_RULES = [{ id: 'hand_raised', name: '是否有人举手', prompt: 'Does this image show at least one person raising a hand?', threshold: 80, enabled: true }];
+    const DEFAULT_RULES = [{ id: 'person_smiling', name: '是否有人微笑', prompt: 'Does this image show at least one person smiling?', threshold: 80, enabled: true }];
     const storedRules = JSON.parse(localStorage.getItem('zizhi_rules') || 'null');
-    let rules = ((!storedRules || (storedRules.length === 1 && storedRules[0].id === 'person_present')) ? DEFAULT_RULES : storedRules)
+    let rules = ((!storedRules || (storedRules.length === 1 && (storedRules[0].id === 'person_present' || storedRules[0].id === 'hand_raised'))) ? DEFAULT_RULES : storedRules)
       .map(r => ({ ...r, threshold: Number(r.threshold || 80) }));
-    let stream = null, facing = 'environment', mirror = false, timer = null, busy = false, running = false;
+    let stream = null, facing = 'environment', mirror = false, timer = null, busy = false, cameraOpen = false, running = false;
     let checks = 0, alerts = 0, lastAlert = false, toastTimer = null, audioCtx = null;
 
     const savedModel = localStorage.getItem('zizhi_model');
@@ -1363,7 +1425,10 @@
     };
 
     const EYE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>`;
+    const CAM_ON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`;
+    const CAM_OFF_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
     function toast(msg) { $('toast').textContent = msg; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600) }
     function log(msg, warn = false) {
       const item = document.createElement('div');
@@ -1373,6 +1438,12 @@
     }
     function updateStatus(live = false) {
       $('recDot').classList.toggle('live', live);
+    }
+    function updateCamBtn() {
+      const btn = $('camBtn');
+      btn.className = cameraOpen ? 'btn active-cam' : 'btn';
+      btn.innerHTML = cameraOpen ? `${CAM_OFF_ICON}<span>关闭镜头</span>` : `${CAM_ON_ICON}<span>开启镜头</span>`;
+      $('switchBtn').disabled = !cameraOpen;
     }
     function updateToggleBtn() {
       const btn = $('toggleBtn');
@@ -1403,6 +1474,14 @@
       $('conditionList').innerHTML = enabled.length
         ? enabled.map(r => `<div class="condition"><div class="condition-icon">${EYE_ICON}</div><div class="condition-main"><strong>${esc(r.name)}</strong><span>阈值 ${r.threshold ?? 80}%</span></div><span class="condition-state">监控中</span></div>`).join('')
         : '<div class="empty">暂无启用的判断条件</div>';
+    }
+    function syncSideHeight() {
+      const side = $('sidePanel'), card = $('cameraCard');
+      if (window.innerWidth > 820 && card && side) {
+        side.style.height = card.offsetHeight + 'px';
+      } else if (side) {
+        side.style.height = '';
+      }
     }
     function openModal(id) { $(id).classList.add('open') }
     function closeModal(id) { $(id).classList.remove('open') }
@@ -1449,7 +1528,7 @@
       if (timer) clearInterval(timer);
       timer = running ? setInterval(runDetection, config.interval * 1000) : null;
     }
-    async function startCamera() {
+    async function openCamera() {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('当前浏览器不支持摄像头，或页面不是 HTTPS 环境');
         if (stream) stream.getTracks().forEach(t => t.stop());
@@ -1462,35 +1541,50 @@
         mirror = settings.facingMode ? settings.facingMode === 'user' : (!isMobile || facing === 'user');
         $('placeholder').style.display = 'none';
         $('cameraStage').classList.toggle('mirror', mirror);
-        running = true;
-        updateToggleBtn();
-        $('switchBtn').disabled = false;
+        cameraOpen = true;
+        updateCamBtn();
         updateStatus(true);
-        log(facing === 'user' ? '前置摄像头已启动' : '摄像头已启动');
-        restartDetectionTimer();
-        runDetection();
+        log(facing === 'user' ? '前置镜头已开启' : '镜头已开启');
+        return true;
       } catch (e) {
-        toast(e.message || '无法启动摄像头');
-        log('摄像头启动失败：' + (e.message || '未知错误'), true);
-        stopCamera(false);
+        toast(e.message || '无法开启摄像头');
+        log('镜头开启失败：' + (e.message || '未知错误'), true);
+        closeCamera(false);
+        return false;
       }
     }
-    function stopCamera(logIt = true) {
-      running = false;
-      if (timer) clearInterval(timer);
-      timer = null;
+    function closeCamera(logIt = true) {
+      if (running) stopMonitoring(false);
+      cameraOpen = false;
       if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null }
       $('video').srcObject = null;
       $('placeholder').style.display = 'flex';
-      updateToggleBtn();
-      $('switchBtn').disabled = true;
+      updateCamBtn();
       updateStatus(false);
+      if (logIt) log('镜头已关闭');
+    }
+    async function startMonitoring() {
+      if (!cameraOpen) {
+        const ok = await openCamera();
+        if (!ok) return;
+      }
+      running = true;
+      updateToggleBtn();
+      log('AI 监控已启动');
+      restartDetectionTimer();
+      runDetection();
+    }
+    function stopMonitoring(logIt = true) {
+      running = false;
+      if (timer) clearInterval(timer);
+      timer = null;
+      updateToggleBtn();
       clearAlert();
-      if (logIt) log('监控已停止');
+      if (logIt) log('AI 监控已停止');
     }
     async function switchCamera() {
       facing = facing === 'environment' ? 'user' : 'environment';
-      await startCamera();
+      await openCamera();
     }
     function frameBase64() {
       const v = $('video'), c = $('captureCanvas');
@@ -1504,7 +1598,7 @@
       return c.toDataURL('image/jpeg', .72).split(',')[1];
     }
     async function runDetection() {
-      if (!running || busy) return;
+      if (!running || !cameraOpen || busy) return;
       const enabled = rules.filter(r => r.enabled);
       if (!enabled.length) return;
       busy = true;
@@ -1574,7 +1668,8 @@
       })).filter(r => r.prompt);
     }
 
-    $('toggleBtn').addEventListener('click', () => running ? stopCamera() : startCamera());
+    $('camBtn').addEventListener('click', () => cameraOpen ? closeCamera() : openCamera());
+    $('toggleBtn').addEventListener('click', () => running ? stopMonitoring() : startMonitoring());
     $('switchBtn').addEventListener('click', switchCamera);
     $('soundToggleBtn').addEventListener('click', () => {
       config.sound = !config.sound;
@@ -1637,12 +1732,20 @@
       toast('判断条件已保存');
     });
     ['settingsModal', 'rulesModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeModal(id) }));
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(syncSideHeight).observe($('cameraCard'));
+    }
+    window.addEventListener('resize', syncSideHeight);
     setInterval(() => $('timeHud').textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false }), 500);
+
     renderSoundBtn();
     renderCaptureMeta();
     renderRules();
+    updateCamBtn();
     updateToggleBtn();
     updateStatus(false);
+    syncSideHeight();
   </script>
 </body>
 
